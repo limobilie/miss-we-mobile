@@ -67,7 +67,7 @@ export const CONTENU_PAR_DEFAUT: Contenus = {
     etapes: [
       { titre: "Inscriptions en ligne", texte: "Candidatures en ligne ouvertes à toutes les jeunes femmes Wê du monde." },
       { titre: "Casting physique", texte: "Rencontre en présentiel avec le comité : prestance, défilé et entretien individuel." },
-      { titre: "Présélections en ligne", texte: "Casting rigoureux, interviews et épreuves dans les principales villes Wê." },
+      { titre: "Présélections en ligne", texte: "Vote en ligne pour les présélections de chaque ville." },
       { titre: "Vote du Public + Jury", texte: "Un processus d’évaluation transparent, interactif et participatif." },
       { titre: "Grande Finale à Abidjan", texte: "La soirée de gala : le couronnement prestigieux de l’ambassadrice." },
     ],
