@@ -1,7 +1,8 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
+import { Pressable, Text } from 'react-native';
 
-import { Bouton, C, Carte, Champ, Ecran, SousTitre, Texte, espace } from '@/components/ui';
+import { Bouton, C, Carte, Champ, Ecran, F, SousTitre, Texte, espace } from '@/components/ui';
 import type { Role } from '@/lib/api';
 import { useSession } from '@/lib/session';
 
@@ -60,9 +61,24 @@ export default function Connexion() {
           <Bouton titre="J’ai reçu un lien d’invitation" variante="secondaire" onPress={() => router.push('/activer-compte')} />
         </>
       ) : null}
-      <Texte faible style={{ fontSize: 13, textAlign: 'center' }}>
-        Pas encore de compte partenaire ? Le comité vous envoie un lien d’invitation par e-mail.
-      </Texte>
+      {role === 'partenaire' ? (
+        <Texte faible style={{ fontSize: 13, textAlign: 'center' }}>
+          Pas encore de compte partenaire ? Le comité vous envoie un lien d’invitation par e-mail.
+        </Texte>
+      ) : null}
+      {/* Accès administrateur : un petit lien discret, pas un bouton visible dans le menu public */}
+      <Pressable
+        onPress={() => {
+          setErreur('');
+          router.setParams({ type: role === 'admin' ? 'partenaire' : 'admin' });
+        }}
+        accessibilityRole="link"
+        hitSlop={12}
+        style={({ pressed }) => ({ alignSelf: 'center', opacity: pressed ? 0.5 : 1 })}>
+        <Text style={{ color: C.texte3, fontFamily: F.texte, fontSize: 12, textDecorationLine: 'underline' }}>
+          {role === 'admin' ? 'Retour à la connexion partenaire' : 'Vous êtes administrateur ?'}
+        </Text>
+      </Pressable>
     </Ecran>
   );
 }

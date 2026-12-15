@@ -7,7 +7,7 @@ import { useSession } from '@/lib/session';
 export default function PartenaireLayout() {
   const { session, chargement } = useSession();
   if (chargement) return <Chargement />;
-  if (session?.role !== 'partenaire') return <Redirect href="/menu" />;
+  if (session?.role !== 'partenaire') return <Redirect href="/" />;
   return (
     <Stack screenOptions={ENTETE}>
       <Stack.Screen name="index" options={{ title: 'Mon espace' }} />

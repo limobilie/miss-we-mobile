@@ -7,7 +7,7 @@ import { useSession } from '@/lib/session';
 export default function AdminLayout() {
   const { session, chargement } = useSession();
   if (chargement) return <Chargement />;
-  if (session?.role !== 'admin') return <Redirect href="/menu" />;
+  if (session?.role !== 'admin') return <Redirect href="/" />;
   return (
     <Stack screenOptions={ENTETE}>
       <Stack.Screen name="index" options={{ title: 'Administration' }} />

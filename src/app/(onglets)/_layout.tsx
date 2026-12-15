@@ -3,6 +3,7 @@ import { Image } from 'expo-image';
 import { Tabs } from 'expo-router';
 import type { ComponentProps } from 'react';
 
+import { BoutonMenu } from '@/components/menu-coulissant';
 import { C, F } from '@/components/ui';
 
 type Icone = ComponentProps<typeof Ionicons>['name'];
@@ -12,7 +13,7 @@ const ONGLETS: { nom: string; titre: string; icone: Icone }[] = [
   { nom: 'vote', titre: 'Voter', icone: 'star-outline' },
   { nom: 'agenda', titre: 'Agenda', icone: 'calendar-outline' },
   { nom: 'galerie', titre: 'Galerie', icone: 'images-outline' },
-  { nom: 'menu', titre: 'Menu', icone: 'menu-outline' },
+  { nom: 'autres', titre: 'Autres', icone: 'grid-outline' },
 ];
 
 function Logo() {
@@ -31,6 +32,8 @@ export default function OngletsLayout() {
         headerTitleStyle: { color: C.or, fontFamily: F.titre, fontSize: 22 },
         headerShadowVisible: false,
         headerLeft: () => <Logo />,
+        // Menu coulissant, ouvert depuis le bouton ☰ en haut à droite de chaque onglet
+        headerRight: () => <BoutonMenu />,
       }}>
       {ONGLETS.map((o) => (
         <Tabs.Screen
@@ -38,7 +41,7 @@ export default function OngletsLayout() {
           name={o.nom}
           options={{
             title: o.titre,
-            headerTitle: o.nom === 'index' ? 'Miss Wê' : o.titre,
+            headerTitle: o.titre,
             tabBarIcon: ({ color, size }) => <Ionicons name={o.icone} color={String(color)} size={size} />,
           }}
         />

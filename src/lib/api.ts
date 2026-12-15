@@ -142,11 +142,13 @@ export type Medias = {
   president: Media | null;
   candidatures: Media | null;
   inscription: Media | null;
+  /** Les 5 images du carrousel 3D de l'accueil (null = image par défaut). */
+  carrousel?: (Media | null)[];
   galerie: Media[];
 };
 
 /** Image d'un emplacement : celle de l'admin si c'est une photo, sinon l'image par défaut. */
-export function imageDe(media: Media | null | undefined, parDefaut: number) {
+export function imageDe(media: Media | null | undefined, parDefaut: number | { uri?: string }) {
   return media && media.type !== 'VIDEO' && media.url ? { uri: urlImage(media.url) } : parDefaut;
 }
 
@@ -266,6 +268,11 @@ export const PLACEMENTS = [
   { valeur: 'CANDIDATES_HERO', libelle: 'Image de fond page des candidates' },
   { valeur: 'A_PROPOS', libelle: 'Section « Notre Mission » (Accueil)' },
   { valeur: 'PRESIDENT_IMAGE', libelle: 'Photo Président Fondateur (À Propos)' },
+  { valeur: 'CARROUSEL_1', libelle: 'Carrousel accueil de l’appli – image 1' },
+  { valeur: 'CARROUSEL_2', libelle: 'Carrousel accueil de l’appli – image 2' },
+  { valeur: 'CARROUSEL_3', libelle: 'Carrousel accueil de l’appli – image 3' },
+  { valeur: 'CARROUSEL_4', libelle: 'Carrousel accueil de l’appli – image 4' },
+  { valeur: 'CARROUSEL_5', libelle: 'Carrousel accueil de l’appli – image 5' },
 ] as const;
 
 /** Phases de l'agenda, comme dans le formulaire du site. */
