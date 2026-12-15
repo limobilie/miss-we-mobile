@@ -105,7 +105,7 @@ export function Carrousel3D({ images, largeurEcran }: { images: (ImageSource | n
 
   return (
     <View style={{ gap: 14 }}>
-      <View {...geste.panHandlers} style={{ height: hauteur + 8, alignItems: 'center', justifyContent: 'center' }} accessibilityLabel="Photos de Miss Wê" accessibilityRole="image">
+      <View {...geste.panHandlers} style={{ width: largeurEcran, height: hauteur + 8, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }} accessibilityLabel="Photos de Miss Wê" accessibilityRole="image">
         {images.map((image, i) => (
           <CarteImage key={i} image={image} index={i} n={n} position={position} largeur={largeur} hauteur={hauteur} pas={pas} />
         ))}

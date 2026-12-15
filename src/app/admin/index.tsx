@@ -8,6 +8,7 @@ import { useDonnees } from '@/lib/use-donnees';
 const MENU: { titre: string; detail: string; href: Href }[] = [
   { titre: 'Statistiques', detail: 'Classement, 7 derniers jours, activité récente', href: '/admin/statistiques' },
   { titre: 'Votes', detail: 'Confirmer ou rejeter les paiements, exporter en CSV', href: '/admin/votes' },
+  { titre: 'Dossiers de candidature', detail: 'Inscriptions reçues : réponses, photos, vidéo, dossier PDF', href: '/admin/inscriptions' },
   { titre: 'Candidates', detail: 'Ajouter, modifier, masquer ou supprimer', href: '/admin/candidates' },
   { titre: 'Retraits', detail: 'Payer ou refuser les demandes des partenaires', href: '/admin/retraits' },
   { titre: 'Partenaires commerciaux', detail: 'Créer, modifier, activer, envoyer un lien', href: '/admin/partenaires' },

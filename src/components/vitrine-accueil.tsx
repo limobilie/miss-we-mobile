@@ -51,6 +51,9 @@ function IconeCarree({ icone, taille = 40 }: { icone: NomIcone; taille?: number 
   );
 }
 
+/** Largeur de la bande, à droite du carrousel, qui accueille la colonne des réseaux. */
+const BANDE_RESEAUX = 56;
+
 /** Colonne de verre avec les réseaux sociaux. */
 function ColonneReseaux() {
   return (
@@ -301,10 +304,10 @@ export function VitrineAccueil({ medias, evenements }: { medias: Medias | null; 
       <View style={{ position: 'absolute', top: 260, right: -140, width: 300, height: 300, borderRadius: 150, backgroundColor: 'rgba(252,246,186,0.06)' }} />
 
       <View style={{ padding: espace.l, paddingTop: espace.xs, gap: espace.l }}>
-        {/* Carrousel 3D en pleine largeur, badge et colonne des réseaux posés par-dessus */}
-        <View style={{ marginHorizontal: -espace.l, paddingTop: espace.s }}>
+        {/* Carrousel 3D, et à sa droite une bande libre pour la colonne des réseaux (jamais sur les photos) */}
+        <View style={{ marginHorizontal: -espace.l, paddingTop: espace.s, flexDirection: 'row' }}>
           <Carrousel3D
-            largeurEcran={largeurEcran}
+            largeurEcran={largeurEcran - BANDE_RESEAUX}
             images={[
               // Chaque image peut être remplacée par l'admin (Médias du site → Carrousel).
               imageDe(medias?.carrousel?.[0], imageDe(medias?.accueil, require('@/assets/images/hero-accueil.jpg'))),
@@ -314,7 +317,8 @@ export function VitrineAccueil({ medias, evenements }: { medias: Medias | null; 
               imageDe(medias?.carrousel?.[4], require('@/assets/images/bg-inscription.jpg')),
             ]}
           />
-          <View pointerEvents="box-none" style={{ position: 'absolute', right: 8, top: 0, bottom: 20, zIndex: 200, justifyContent: 'center' }}>
+          {/* paddingBottom = hauteur des petits points : la colonne reste centrée sur les photos */}
+          <View style={{ width: BANDE_RESEAUX, paddingRight: 6, paddingBottom: 20, alignItems: 'center', justifyContent: 'center' }}>
             <ColonneReseaux />
           </View>
         </View>

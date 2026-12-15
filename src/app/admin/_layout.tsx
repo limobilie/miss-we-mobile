@@ -18,6 +18,8 @@ export default function AdminLayout() {
       <Stack.Screen name="profil" options={{ title: 'Mon compte' }} />
       <Stack.Screen name="statistiques" options={{ title: 'Statistiques' }} />
       <Stack.Screen name="candidate" options={{ title: 'Candidate' }} />
+      <Stack.Screen name="inscriptions" options={{ title: 'Dossiers de candidature' }} />
+      <Stack.Screen name="inscription" options={{ title: 'Dossier' }} />
       <Stack.Screen name="partenaire" options={{ title: 'Partenaire commercial' }} />
       <Stack.Screen name="agenda" options={{ title: 'Agenda' }} />
       <Stack.Screen name="evenement" options={{ title: 'Événement' }} />

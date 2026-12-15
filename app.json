@@ -2,6 +2,7 @@
   "expo": {
     "name": "Miss Wê",
     "slug": "miss-we",
+    "owner": "tdixs-team",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
@@ -43,6 +44,16 @@
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
+    },
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "8474e528-8fc1-4991-a5b2-3f4cddf013c9"
+      }
     }
   }
 }

@@ -291,3 +291,30 @@ export const REGIONS = [
   'Lobaye', 'Lôh-Djiboua', 'Marahoué', 'Moronou', 'Nawa', "N'Zi", 'Poro', 'San-Pédro', 'Sud-Comoé', 'Tchologo',
   'Tonkpi', 'Worodougou', 'Yamoussoukro',
 ];
+
+// ── Dossiers de candidature (admin) ──────────────────────────────
+
+export type InscriptionListe = {
+  id: string;
+  createdAt: string;
+  nom: string;
+  prenoms: string;
+  telephone: string;
+  email: string;
+  villeRepresentee: string;
+  age: string;
+  vuLe: string | null;
+};
+
+export type FichierDossier = { libelle: string; type: 'cni' | 'photo' | 'video'; nomFichier: string; estPdf: boolean; url: string; telecharger: string };
+
+export type FicheInscription = {
+  id: string;
+  createdAt: string;
+  nom: string;
+  prenoms: string;
+  villeRepresentee: string;
+  reponses: Record<string, string>;
+  fichiers: FichierDossier[];
+  sections: { titre: string; champs: [cle: string, libelle: string, unite?: string][] }[];
+};
