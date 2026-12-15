@@ -56,7 +56,7 @@ export default function Contact() {
         <Coordonnee icone="call-outline" titre="Téléphone" valeur={CONTACT.telephone} onPress={() => Linking.openURL(`tel:${CONTACT.telephone.replace(/\s/g, '')}`)} />
         <Coordonnee icone="location-outline" titre="Bureau" valeur={CONTACT.bureau} />
         <Text style={{ color: C.texte, fontFamily: F.titre, fontSize: 19 }}>Suivez-nous</Text>
-        <Reseaux />
+        <Reseaux avecOtelix />
       </CarteTitree>
       <CarteTitree titre="Envoyez un message">
         <Texte faible style={{ fontSize: 14 }}>

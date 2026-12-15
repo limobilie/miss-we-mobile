@@ -47,6 +47,7 @@ export default function RacineLayout() {
           <Stack.Screen name="recompenses" options={{ title: 'Récompenses' }} />
           <Stack.Screen name="partenaires" options={{ title: 'Partenaires' }} />
           <Stack.Screen name="contact" options={{ title: 'Contact' }} />
+          <Stack.Screen name="legal/[cle]" options={{ title: 'Légal' }} />
           <Stack.Screen name="inscription" options={{ title: 'Inscription' }} />
           <Stack.Screen name="connexion" options={{ title: 'Connexion', presentation: 'modal' }} />
           <Stack.Screen name="activer-compte" options={{ title: 'Activer mon compte', presentation: 'modal' }} />

@@ -1,7 +1,7 @@
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { Fragment, type ReactNode } from 'react';
+import { Fragment, useState, type ReactNode } from 'react';
 import {
   ActivityIndicator,
   Pressable,
@@ -250,18 +250,34 @@ export function Bouton({
 }
 
 export function Champ({ libelle, obligatoire, aide, erreur, style, ...props }: TextInputProps & { libelle: string; obligatoire?: boolean; aide?: string; erreur?: string | null }) {
+  const motDePasse = Boolean(props.secureTextEntry);
+  const [visible, setVisible] = useState(false);
   return (
     <View style={{ gap: 6 }}>
       <Text style={s.libelle}>
         {libelle}
         {obligatoire ? <Text style={{ color: C.or }}> *</Text> : null}
       </Text>
-      <TextInput
-        placeholderTextColor={C.texte3}
-        selectionColor={C.or}
-        style={[s.champ, erreur ? { borderColor: C.rouge } : null, props.multiline ? { minHeight: 120, textAlignVertical: 'top', paddingTop: 14 } : null, style]}
-        {...props}
-      />
+      <View style={{ justifyContent: 'center' }}>
+        <TextInput
+          placeholderTextColor={C.texte3}
+          selectionColor={C.or}
+          style={[s.champ, erreur ? { borderColor: C.rouge } : null, props.multiline ? { minHeight: 120, textAlignVertical: 'top', paddingTop: 14 } : null, motDePasse ? { paddingRight: 52 } : null, style]}
+          {...props}
+          secureTextEntry={motDePasse && !visible}
+        />
+        {/* Œil : afficher ou masquer le mot de passe tapé */}
+        {motDePasse ? (
+          <Pressable
+            onPress={() => setVisible((v) => !v)}
+            accessibilityRole="button"
+            accessibilityLabel={visible ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
+            hitSlop={10}
+            style={{ position: 'absolute', right: 6, padding: 10 }}>
+            <Ionicons name={visible ? 'eye-off-outline' : 'eye-outline'} size={22} color={C.or} />
+          </Pressable>
+        ) : null}
+      </View>
       {erreur ? <Text style={[s.petit, { color: C.rouge }]}>{erreur}</Text> : aide ? <Text style={s.petit}>{aide}</Text> : null}
     </View>
   );

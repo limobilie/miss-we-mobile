@@ -1,13 +1,11 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Image } from 'expo-image';
 import { router, type Href } from 'expo-router';
-import * as WebBrowser from 'expo-web-browser';
 import { Pressable, Text, View } from 'react-native';
 
 import { Reseaux, type NomIcone } from '@/components/miss-we';
 import { Bouton, C, Carte, Ecran, F, SeparateurOr, SousTitre, Texte, espace } from '@/components/ui';
-import { API_URL } from '@/lib/api';
-import { PAGES_LEGALES } from '@/lib/contenu';
+import { PAGES_LEGALES } from '@/lib/pages-legales';
 import { useSession } from '@/lib/session';
 
 const LIENS: { titre: string; icone: NomIcone; href: Href }[] = [
@@ -75,7 +73,7 @@ export default function Menu() {
       <SousTitre>Légal & Règlement</SousTitre>
       <Carte style={{ paddingVertical: espace.xs }}>
         {PAGES_LEGALES.map((p) => (
-          <LigneMenu key={p.chemin} titre={p.titre} icone="document-text-outline" externe onPress={() => WebBrowser.openBrowserAsync(`${API_URL}${p.chemin}`)} />
+          <LigneMenu key={p.cle} titre={p.titre} icone="document-text-outline" onPress={() => router.push({ pathname: '/legal/[cle]', params: { cle: p.cle } })} />
         ))}
       </Carte>
 

@@ -63,14 +63,3 @@ export const OPERATEURS = [
   { id: 'mtn', libelle: 'MTN MoMo', couleur: '#FFCC00' },
   { id: 'moov', libelle: 'Moov Money', couleur: '#3D9BE9' },
 ];
-
-// ── Pages légales (ouvertes depuis le site, toujours à jour) ─────
-
-export const PAGES_LEGALES = [
-  { titre: 'Mentions Légales', chemin: '/legal/mentions-legales' },
-  { titre: 'Conditions d’Utilisation', chemin: '/legal/cgu' },
-  { titre: 'Confidentialité (RGPD)', chemin: '/legal/confidentialite' },
-  { titre: 'Règlement Participation', chemin: '/legal/participation' },
-  { titre: 'Conditions de Paiement', chemin: '/legal/paiement' },
-  { titre: 'Règlement des Votes', chemin: '/legal/reglement-votes' },
-];
