@@ -49,7 +49,7 @@ export const ACCUEIL = {
 // Villes proposées dans le formulaire d'inscription (identiques au site)
 export const ZONES = ['Guiglo', 'Duékoué', 'Bloléquin', 'Toulépleu', 'Taï', 'Bangolo'];
 
-// ── Vote (mêmes formules et opérateurs que la fenêtre de vote du site) ─
+// ── Vote (mêmes formules que la fenêtre de vote du site ; opérateurs : paiement-vote.ts) ─
 
 export const FORMULES = [
   { montant: 500, voix: 1, libelle: 'Soutien' },
@@ -58,8 +58,3 @@ export const FORMULES = [
   { montant: 13000, voix: 30, libelle: 'Pack 30 votes' },
 ];
 
-export const OPERATEURS = [
-  { id: 'orange', libelle: 'Orange Money', couleur: '#FF7900' },
-  { id: 'mtn', libelle: 'MTN MoMo', couleur: '#FFCC00' },
-  { id: 'moov', libelle: 'Moov Money', couleur: '#3D9BE9' },
-];

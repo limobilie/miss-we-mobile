@@ -15,7 +15,7 @@ const MENU: { titre: string; detail: string; href: Href }[] = [
   { titre: 'Agenda', detail: 'Ajouter, modifier ou supprimer un événement', href: '/admin/agenda' },
   { titre: 'Partenaires (sponsors)', detail: 'Logos affichés sur la page Partenaires', href: '/admin/sponsors' },
   { titre: 'Médias du site', detail: 'Images et vidéos du site et de l’application', href: '/admin/medias' },
-  { titre: 'Contenus des pages', detail: 'Textes et photos : À Propos, Candidatures, Récompenses, Galerie', href: '/admin/contenus' },
+  { titre: 'Contenus des pages', detail: 'Textes et photos des pages, numéros Mobile Money du vote', href: '/admin/contenus' },
   { titre: 'Mon compte', detail: 'Mot de passe, déconnexion', href: '/admin/profil' },
 ];
 

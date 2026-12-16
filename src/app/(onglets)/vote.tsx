@@ -2,26 +2,39 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
-import { Text, View, useWindowDimensions } from 'react-native';
+import { useMemo, useState } from 'react';
+import { Pressable, ScrollView, Text, View, useWindowDimensions } from 'react-native';
 
 import { EnTetePage } from '@/components/miss-we';
 import { Bouton, C, Chargement, Ecran, F, Message, espace } from '@/components/ui';
 import { urlImage, type Candidate } from '@/lib/api';
+import { useContenu } from '@/lib/contenu-site';
+import { operateursOuverts } from '@/lib/paiement-vote';
 import { useDonnees } from '@/lib/use-donnees';
 
-/** Page « Voter » du site : grille des candidates, bouton Voter. */
+/** Page « Voter » du site : présélections par ville, grille des candidates, bouton Voter. */
 export default function Vote() {
   const { donnees, erreur, chargement, actualisation, recharger } = useDonnees<Candidate[]>('candidates');
+  // Vote ouvert seulement quand l’admin a enregistré au moins un numéro de paiement
+  const voteOuvert = operateursOuverts(useContenu('vote').contenu.numeros).length > 0;
   const { width } = useWindowDimensions();
   const colonnes = width >= 700 ? 3 : 2;
   const largeur = (Math.min(width, 1000) - espace.l * 2 - espace.m * (colonnes - 1)) / colonnes;
+  // Présélections par ville : '' = toutes les villes, regroupées
+  const [ville, setVille] = useState('');
+  const groupes = useMemo(() => {
+    const parVille = new Map<string, Candidate[]>();
+    for (const c of donnees ?? []) parVille.set(c.villeRepresentee, [...(parVille.get(c.villeRepresentee) ?? []), c]);
+    return [...parVille.entries()].sort(([a], [b]) => a.localeCompare(b, 'fr'));
+  }, [donnees]);
+  const affiches = ville ? groupes.filter(([v]) => v === ville) : groupes;
 
   return (
     <Ecran actualisation={actualisation} onActualiser={recharger}>
       <EnTetePage
-        surtitre="Soutenez votre région"
+        surtitre="Présélections en ligne"
         titre="Votez pour la future Miss Wê"
-        texte="Votre vote fait la différence. Soutenez l’élégance et la beauté de votre candidate favorite de manière sécurisée et instantanée."
+        texte="Chaque ville choisit ses représentantes. Votez pour la candidate de votre ville par Mobile Money : vos voix comptent dès que le comité a vérifié le paiement."
       />
       {chargement && !donnees ? (
         <Chargement />
@@ -30,8 +43,37 @@ export default function Vote() {
       ) : !donnees?.length ? (
         <Message texte="Aucune candidate en lice pour le moment." />
       ) : (
+        <>
+        {groupes.length > 1 ? (
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: espace.s, paddingVertical: 2 }}>
+            {[['', donnees.length] as const, ...groupes.map(([v, l]) => [v, l.length] as const)].map(([v, n]) => {
+              const actif = ville === v;
+              return (
+                <Pressable
+                  key={v || 'toutes'}
+                  onPress={() => setVille(v)}
+                  accessibilityRole="tab"
+                  accessibilityState={{ selected: actif }}
+                  style={{ paddingHorizontal: 14, paddingVertical: 8, borderRadius: 999, borderWidth: 1, borderColor: actif ? C.or : C.bordLeger, backgroundColor: actif ? C.or : 'rgba(255,255,255,0.05)' }}>
+                  <Text style={{ color: actif ? '#000' : C.texte2, fontFamily: F.sousTitreGras, fontSize: 12, letterSpacing: 0.8, textTransform: 'uppercase' }}>
+                    {v || 'Toutes les villes'} ({n})
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </ScrollView>
+        ) : null}
+        {affiches.map(([nomVille, liste]) => (
+        <View key={nomVille} style={{ gap: espace.m }}>
+          {groupes.length > 1 ? (
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: espace.s }}>
+              <Ionicons name="location" size={18} color={C.or} />
+              <Text style={{ color: C.texte, fontFamily: F.titre, fontSize: 22 }}>Présélection de {nomVille}</Text>
+              <View style={{ flex: 1, height: 1, backgroundColor: C.bord }} />
+            </View>
+          ) : null}
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: espace.m }}>
-          {donnees.map((c) => (
+          {liste.map((c) => (
             <View key={c.id} style={{ width: largeur, borderRadius: 14, overflow: 'hidden', borderWidth: 1, borderColor: C.bord, backgroundColor: C.fondFonce }}>
               <View style={{ aspectRatio: 3 / 4 }}>
                 <Image source={{ uri: urlImage(c.photoUrl) }} style={{ flex: 1 }} contentFit="cover" transition={250} accessibilityLabel={`${c.prenom} ${c.nom}`} />
@@ -53,11 +95,18 @@ export default function Vote() {
                 </View>
               </View>
               <View style={{ padding: espace.s }}>
-                <Bouton titre="Voter" variante="plein" onPress={() => router.push({ pathname: '/voter/[id]', params: { id: c.id } })} style={{ minHeight: 42, paddingHorizontal: espace.s }} />
+                {voteOuvert ? (
+                  <Bouton titre="Voter" variante="plein" onPress={() => router.push({ pathname: '/voter/[id]', params: { id: c.id } })} style={{ minHeight: 42, paddingHorizontal: espace.s }} />
+                ) : (
+                  <Bouton titre="Bientôt" variante="secondaire" desactive onPress={() => {}} style={{ minHeight: 42, paddingHorizontal: espace.s }} />
+                )}
               </View>
             </View>
           ))}
         </View>
+        </View>
+        ))}
+        </>
       )}
     </Ecran>
   );

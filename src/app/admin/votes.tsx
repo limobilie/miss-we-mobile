@@ -1,21 +1,28 @@
 import { File, Paths } from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
 import { useState } from 'react';
-import { Alert, View } from 'react-native';
+import { Alert, Text, View } from 'react-native';
 
-import { Badge, Bouton, C, Carte, Chargement, Choix, Ecran, Ligne, Message, Texte, espace } from '@/components/ui';
+import { Badge, Bouton, C, Carte, Champ, Chargement, Choix, Ecran, F, Ligne, Message, Texte, espace } from '@/components/ui';
 import { appelApi, formatDate, formatF, verifier, type VoteAdmin } from '@/lib/api';
+import { OPERATEURS_VOTE } from '@/lib/paiement-vote';
 import { useSession } from '@/lib/session';
 import { useDonnees } from '@/lib/use-donnees';
 
 type Statut = 'pending' | 'success' | 'failed' | '';
 
+const nomOperateur = (id?: string | null) => OPERATEURS_VOTE.find((o) => o.id === id)?.libelle ?? id ?? '';
+const couleurOperateur = (id?: string | null) => OPERATEURS_VOTE.find((o) => o.id === id)?.couleur ?? C.texte2;
+
 export default function AdminVotes() {
   const { session } = useSession();
   const [filtre, setFiltre] = useState<Statut>('pending');
   const [page, setPage] = useState(1);
+  // Recherche par référence du SMS de l’opérateur (ou téléphone), lancée à la validation du clavier
+  const [saisie, setSaisie] = useState('');
+  const [recherche, setRecherche] = useState('');
   const { donnees, erreur, chargement, actualisation, recharger } = useDonnees<{ votes: VoteAdmin[]; total: number; pages: number }>(
-    `admin/votes?page=${page}${filtre ? `&statut=${filtre}` : ''}`,
+    `admin/votes?page=${page}${filtre ? `&statut=${filtre}` : ''}${recherche ? `&q=${encodeURIComponent(recherche)}` : ''}`,
     { protege: true }
   );
 
@@ -42,7 +49,7 @@ export default function AdminVotes() {
     const libelle = statut === 'success' ? 'confirmer' : statut === 'failed' ? 'marquer comme échoué' : 'remettre en attente';
     Alert.alert(
       `${libelle[0].toUpperCase()}${libelle.slice(1)} ce vote ?`,
-      `${formatF(v.montant)} · ${v.nombreVotes} voix pour ${v.candidate.prenom} ${v.candidate.nom}.\nRéf. ${v.transactionId}\n\nVérifiez d’abord le relevé de l’opérateur : un vote confirmé crée les commissions des partenaires.`,
+      `${formatF(v.montant)} · ${v.nombreVotes} voix pour ${v.candidate.prenom} ${v.candidate.nom}.\n${v.referenceOperateur ? `${nomOperateur(v.operateur)} · réf. ${v.referenceOperateur}` : `N° ${v.transactionId}`}\n\nVérifiez d’abord le relevé de l’opérateur : un vote confirmé crée les commissions des partenaires.`,
       [
         { text: 'Annuler', style: 'cancel' },
         {
@@ -64,6 +71,25 @@ export default function AdminVotes() {
   return (
     <Ecran actualisation={actualisation} onActualiser={recharger}>
       <Bouton titre="Exporter en CSV (Excel)" variante="secondaire" onPress={exporter} chargement={export_} />
+      <Champ
+        libelle="Rechercher"
+        value={saisie}
+        onChangeText={(t) => {
+          setSaisie(t);
+          if (!t.trim()) {
+            setRecherche('');
+            setPage(1);
+          }
+        }}
+        onSubmitEditing={() => {
+          setRecherche(saisie.replace(/\s+/g, ''));
+          setPage(1);
+        }}
+        placeholder="Référence de transaction ou téléphone"
+        autoCapitalize="characters"
+        autoCorrect={false}
+        returnKeyType="search"
+      />
       <Choix<Statut>
         options={[
           { valeur: 'pending', libelle: 'En attente' },
@@ -96,8 +122,17 @@ export default function AdminVotes() {
                 </View>
                 <Badge statut={v.statut} />
               </Ligne>
-              <Texte faible style={{ fontSize: 12 }} >
-                {formatDate(v.createdAt, true)} · {v.transactionId}
+              {v.referenceOperateur ? (
+                <Ligne style={{ gap: 6, flexWrap: 'wrap' }}>
+                  <Text style={{ color: couleurOperateur(v.operateur), fontFamily: F.texteGras, fontSize: 13 }}>{nomOperateur(v.operateur)}</Text>
+                  <Text selectable style={{ color: C.texte, fontFamily: F.texteGras, fontSize: 14, letterSpacing: 0.5 }}>
+                    {v.referenceOperateur}
+                  </Text>
+                </Ligne>
+              ) : null}
+              <Texte faible style={{ fontSize: 12 }}>
+                {formatDate(v.createdAt, true)}
+                {v.referenceOperateur ? '' : ` · ${v.transactionId}`}
               </Texte>
               <Ligne>
                 {v.statut !== 'success' ? <Bouton titre="Confirmer" style={{ flex: 1, minHeight: 40 }} onPress={() => changer(v, 'success')} /> : null}

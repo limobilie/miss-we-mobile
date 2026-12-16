@@ -6,27 +6,34 @@ import { Pressable, Text, View } from 'react-native';
 
 import { Bouton, C, Carte, Champ, Chargement, Ecran, F, Ligne, Message, Texte, TitreOr, espace } from '@/components/ui';
 import { appelApi, urlImage, type Candidate } from '@/lib/api';
-import { FORMULES, OPERATEURS } from '@/lib/contenu';
+import { FORMULES } from '@/lib/contenu';
+import { useContenu } from '@/lib/contenu-site';
+import { normaliserReference, numeroLisible, operateursOuverts, referenceValide } from '@/lib/paiement-vote';
 import { useDonnees } from '@/lib/use-donnees';
 
-type Etape = 'montant' | 'paiement' | 'attente' | 'merci';
+type Etape = 'montant' | 'paiement' | 'merci';
 const xof = (n: number) => `${n.toLocaleString('fr-FR')} XOF`;
 
-/** Fenêtre de vote du site (VoteModal) : montant → numéro Mobile Money → confirmation. */
+/**
+ * Vote payé par Mobile Money, sans agrégateur (comme la fenêtre de vote du site) :
+ * montant → la votante envoie l'argent au numéro du comité puis recopie la référence
+ * du SMS → vote « en attente », compté après vérification par le comité.
+ */
 export default function Voter() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { donnees, erreur, chargement, recharger } = useDonnees<Candidate[]>('candidates');
+  const reglages = useContenu('vote');
   const candidate = donnees?.find((c) => c.id === id);
 
   const [etape, setEtape] = useState<Etape>('montant');
   const [formule, setFormule] = useState(FORMULES[0]);
-  const [operateur, setOperateur] = useState(OPERATEURS[0].id);
+  const [operateur, setOperateur] = useState('');
   const [telephone, setTelephone] = useState('');
-  const [transaction, setTransaction] = useState('');
+  const [reference, setReference] = useState('');
   const [envoi, setEnvoi] = useState(false);
   const [message, setMessage] = useState('');
 
-  if (chargement && !donnees) return <Chargement />;
+  if ((chargement && !donnees) || (reglages.chargement && !reglages.donnees)) return <Chargement />;
   if (!candidate) {
     return (
       <Ecran>
@@ -34,33 +41,21 @@ export default function Voter() {
       </Ecran>
     );
   }
-  const op = OPERATEURS.find((o) => o.id === operateur)!;
 
-  async function payer() {
+  const operateurs = operateursOuverts(reglages.contenu.numeros);
+  const op = operateurs.find((o) => o.id === operateur) ?? operateurs[0];
+
+  async function envoyer() {
     setMessage('');
     const tel = telephone.replace(/[\s.-]/g, '');
-    if (!/^\d{10}$/.test(tel)) return setMessage('Numéro de téléphone invalide (10 chiffres).');
+    if (!/^\d{10}$/.test(tel)) return setMessage('Entrez le numéro qui a payé (10 chiffres).');
+    if (!referenceValide(reference)) return setMessage('Recopiez la référence de la transaction reçue par SMS.');
     setEnvoi(true);
     try {
-      const r = await appelApi<{ success: boolean; transactionId?: string; error?: string }>('vote', {
-        corps: { candidateId: candidate!.id, telephone: tel, montant: formule.montant, operateur },
+      const r = await appelApi<{ success: boolean; error?: string }>('vote', {
+        corps: { candidateId: candidate!.id, telephone: tel, montant: formule.montant, operateur: op!.id, reference: normaliserReference(reference) },
       });
-      if (!r.success || !r.transactionId) throw new Error(r.error || 'Impossible d’initialiser le paiement.');
-      setTransaction(r.transactionId);
-      setEtape('attente');
-    } catch (e) {
-      setMessage(e instanceof Error ? e.message : 'Erreur');
-    } finally {
-      setEnvoi(false);
-    }
-  }
-
-  async function confirmer() {
-    setMessage('');
-    setEnvoi(true);
-    try {
-      const r = await appelApi<{ success: boolean; error?: string }>('vote/confirmer', { corps: { transactionId: transaction } });
-      if (!r.success) throw new Error(r.error || 'La vérification a échoué.');
+      if (!r.success) throw new Error(r.error || 'Impossible d’enregistrer le vote.');
       setEtape('merci');
     } catch (e) {
       setMessage(e instanceof Error ? e.message : 'Erreur');
@@ -78,7 +73,23 @@ export default function Voter() {
         <Text style={{ color: C.or, fontFamily: F.sousTitreGras, fontSize: 12, letterSpacing: 2, textTransform: 'uppercase' }}>Miss {candidate.villeRepresentee}</Text>
       </View>
 
-      {etape === 'montant' ? (
+      {!op ? (
+        // Aucun numéro de paiement donné par le comité (ou réglages injoignables)
+        reglages.erreur && !reglages.donnees ? (
+          <Message texte={reglages.erreur} erreur onReessayer={reglages.recharger} />
+        ) : (
+          <Carte style={{ alignItems: 'center', gap: espace.m, paddingVertical: espace.xl }}>
+            <Ionicons name="time-outline" size={44} color={C.or} />
+            <Text style={{ color: C.texte, fontFamily: F.titre, fontSize: 24 }}>Vote bientôt ouvert</Text>
+            <Texte centre faible>
+              Le vote en ligne n’est pas encore ouvert. Revenez très vite pour soutenir {candidate.prenom} !
+            </Texte>
+            <Bouton titre="Fermer" onPress={() => router.back()} style={{ alignSelf: 'stretch' }} />
+          </Carte>
+        )
+      ) : null}
+
+      {op && etape === 'montant' ? (
         <>
           <Texte centre faible>
             Choisissez le montant de votre soutien.
@@ -108,78 +119,111 @@ export default function Voter() {
         </>
       ) : null}
 
-      {etape === 'paiement' ? (
+      {op && etape === 'paiement' ? (
         <>
           <Texte centre faible>
-            Entrez votre numéro Mobile Money.
+            Choisissez votre moyen de paiement.
           </Texte>
-          <View style={{ flexDirection: 'row', gap: espace.s }}>
-            {OPERATEURS.map((o) => {
-              const actif = o.id === operateur;
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: espace.s }}>
+            {operateurs.map((o) => {
+              const actif = o.id === op.id;
               return (
                 <Pressable
                   key={o.id}
                   onPress={() => setOperateur(o.id)}
                   accessibilityRole="radio"
                   accessibilityState={{ selected: actif }}
-                  style={{ flex: 1, paddingVertical: espace.m, borderRadius: 10, alignItems: 'center', borderWidth: 1.5, borderColor: actif ? o.couleur : C.bordLeger, backgroundColor: actif ? `${o.couleur}26` : 'rgba(255,255,255,0.04)' }}>
+                  style={{ flexBasis: '47%', flexGrow: 1, paddingVertical: espace.m, borderRadius: 10, alignItems: 'center', borderWidth: 1.5, borderColor: actif ? o.couleur : C.bordLeger, backgroundColor: actif ? `${o.couleur}26` : 'rgba(255,255,255,0.04)' }}>
                   <Text style={{ color: actif ? o.couleur : C.texte2, fontFamily: F.texteGras, fontSize: 13, textAlign: 'center' }}>{o.libelle}</Text>
                 </Pressable>
               );
             })}
           </View>
-          <Champ libelle="Numéro de téléphone" value={telephone} onChangeText={setTelephone} keyboardType="phone-pad" placeholder="07 00 00 00 00" maxLength={14} autoComplete="tel" />
+
+          {/* Instructions de transfert */}
+          <Carte style={{ gap: espace.m, borderColor: `${op.couleur}77` }}>
+            <Ligne style={{ alignItems: 'flex-start' }}>
+              <NumeroEtape n={1} />
+              <View style={{ flex: 1, gap: 4 }}>
+                <Texte>
+                  Envoyez <Text style={{ color: C.orClair, fontFamily: F.texteGras }}>{xof(formule.montant)}</Text> par {op.libelle} au :
+                </Texte>
+                <Text selectable style={{ color: C.texte, fontFamily: F.titre, fontSize: 28, letterSpacing: 1 }}>
+                  {numeroLisible(op.numero)}
+                </Text>
+                {reglages.contenu.beneficiaire ? (
+                  <Texte faible style={{ fontSize: 13 }}>
+                    Bénéficiaire : {reglages.contenu.beneficiaire}
+                  </Texte>
+                ) : null}
+              </View>
+            </Ligne>
+            <Ligne style={{ alignItems: 'flex-start' }}>
+              <NumeroEtape n={2} />
+              <Texte style={{ flex: 1 }}>Recopiez ci-dessous la référence de la transaction reçue par SMS.</Texte>
+            </Ligne>
+            {reglages.contenu.consigne ? (
+              <Texte faible style={{ fontSize: 12, borderTopWidth: 1, borderTopColor: C.bordLeger, paddingTop: espace.s }}>
+                {reglages.contenu.consigne}
+              </Texte>
+            ) : null}
+          </Carte>
+
+          <Champ libelle="Numéro qui a payé" value={telephone} onChangeText={setTelephone} keyboardType="phone-pad" placeholder="07 00 00 00 00" maxLength={14} autoComplete="tel" />
+          <Champ
+            libelle="Référence de la transaction (SMS)"
+            value={reference}
+            onChangeText={(t) => setReference(normaliserReference(t))}
+            placeholder="ex. MP241216.1530.C12345"
+            autoCapitalize="characters"
+            autoCorrect={false}
+            maxLength={60}
+          />
           <Carte style={{ gap: espace.s }}>
             <Ligne style={{ justifyContent: 'space-between' }}>
               <Texte faible>Candidate</Texte>
-              <Texte>{candidate.prenom} {candidate.nom}</Texte>
+              <Texte>
+                {candidate.prenom} {candidate.nom}
+              </Texte>
             </Ligne>
             <Ligne style={{ justifyContent: 'space-between' }}>
               <Texte faible>Votes</Texte>
               <Texte>{formule.voix}</Texte>
             </Ligne>
             <Ligne style={{ justifyContent: 'space-between', borderTopWidth: 1, borderTopColor: C.bordLeger, paddingTop: espace.s }}>
-              <Texte style={{ fontWeight: '700' }}>Total à payer</Texte>
+              <Texte style={{ fontWeight: '700' }}>Montant envoyé</Texte>
               <Text style={{ color: C.orClair, fontFamily: F.titre, fontSize: 22 }}>{xof(formule.montant)}</Text>
             </Ligne>
           </Carte>
           {message ? <Texte style={{ color: C.rouge }}>{message}</Texte> : null}
           <Ligne>
             <Bouton titre="Retour" variante="secondaire" onPress={() => setEtape('montant')} style={{ flex: 1 }} />
-            <Bouton titre="Payer" variante="plein" onPress={payer} chargement={envoi} style={{ flex: 1 }} />
+            <Bouton titre="Envoyer mon vote" variante="plein" onPress={envoyer} chargement={envoi} style={{ flex: 1.4 }} />
           </Ligne>
         </>
       ) : null}
 
-      {etape === 'attente' ? (
-        <Carte style={{ alignItems: 'center', gap: espace.m, paddingVertical: espace.xl }}>
-          <Ionicons name="phone-portrait-outline" size={48} color={C.or} />
-          <Text style={{ color: C.texte, fontFamily: F.titre, fontSize: 26 }}>Paiement en attente</Text>
-          <Texte centre faible>
-            Veuillez confirmer le paiement de {xof(formule.montant)} sur votre téléphone via {op.libelle}.
-          </Texte>
-          <Texte centre style={{ fontSize: 12 }} faible>
-            ID Transaction
-          </Texte>
-          <Text selectable style={{ color: C.orClair, fontFamily: F.texteGras, fontSize: 14 }}>{transaction}</Text>
-          {message ? <Texte style={{ color: C.rouge }}>{message}</Texte> : null}
-          <Bouton titre="J’ai validé le paiement sur mon mobile" variante="plein" onPress={confirmer} chargement={envoi} style={{ alignSelf: 'stretch' }} />
-        </Carte>
-      ) : null}
-
-      {etape === 'merci' ? (
+      {op && etape === 'merci' ? (
         <Carte style={{ alignItems: 'center', gap: espace.m, paddingVertical: espace.xl }}>
           <Ionicons name="checkmark-circle-outline" size={56} color={C.vert} />
           <TitreOr style={{ fontSize: 28 }}>Merci pour votre vote !</TitreOr>
           <Texte centre>
-            Vos {formule.voix} votes pour {candidate.prenom} sont enregistrés. Ils seront comptabilisés dès que votre paiement sera confirmé par l’opérateur.
+            Vos {formule.voix} {formule.voix > 1 ? 'votes' : 'vote'} pour {candidate.prenom} sont enregistrés. Ils seront comptés dès que le comité aura vérifié votre paiement.
           </Texte>
           <Texte centre faible style={{ fontSize: 13 }}>
-            Conservez votre ID de transaction : <Text selectable style={{ color: C.orClair }}>{transaction}</Text>
+            Votre référence : <Text selectable style={{ color: C.orClair }}>{normaliserReference(reference)}</Text>
           </Texte>
           <Bouton titre="Fermer" onPress={() => router.back()} style={{ alignSelf: 'stretch' }} />
         </Carte>
       ) : null}
     </Ecran>
+  );
+}
+
+function NumeroEtape({ n }: { n: number }) {
+  return (
+    <View style={{ width: 24, height: 24, borderRadius: 12, backgroundColor: C.or, alignItems: 'center', justifyContent: 'center', marginTop: 1 }}>
+      <Text style={{ color: '#000', fontFamily: F.texteGras, fontSize: 12 }}>{n}</Text>
+    </View>
   );
 }

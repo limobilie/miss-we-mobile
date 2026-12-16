@@ -1,6 +1,7 @@
 import type { ImageSource } from 'expo-image';
 
 import { urlImage } from '@/lib/api';
+import type { NumerosVote } from '@/lib/paiement-vote';
 import { useDonnees } from '@/lib/use-donnees';
 
 /**
@@ -10,7 +11,7 @@ import { useDonnees } from '@/lib/use-donnees';
  * ils s'affichent tant que le serveur n'a pas répondu (ou s'il est injoignable).
  */
 
-export type CleContenu = 'a-propos' | 'candidatures' | 'recompenses' | 'galerie';
+export type CleContenu = 'a-propos' | 'candidatures' | 'recompenses' | 'galerie' | 'vote';
 
 export type ContenuAPropos = {
   paragraphes: string[];
@@ -39,12 +40,15 @@ export type ContenuRecompenses = {
   finalistes: string;
 };
 export type ContenuGalerie = { elements: { image: string; titre: string; categorie: string }[] };
+/** Réglages du vote en ligne : numéros Mobile Money du comité (vides = vote fermé). */
+export type ContenuVote = { numeros: NumerosVote; beneficiaire: string; consigne: string };
 
 export type Contenus = {
   "a-propos": ContenuAPropos;
   candidatures: ContenuCandidatures;
   recompenses: ContenuRecompenses;
   galerie: ContenuGalerie;
+  vote: ContenuVote;
 };
 
 export const CONTENU_PAR_DEFAUT: Contenus = {
@@ -136,6 +140,12 @@ export const CONTENU_PAR_DEFAUT: Contenus = {
       { image: "/images/G7.jpg", titre: "Héritage Prestigieux", categorie: "Tradition Wê" },
       { image: "/images/G8.jpg", titre: "Nuit Dorée", categorie: "Glamour" },
     ],
+  },
+  vote: {
+    numeros: { orange: "", mtn: "", moov: "", wave: "" },
+    beneficiaire: "",
+    consigne:
+      "Envoyez le montant exact par transfert Mobile Money au numéro indiqué, puis recopiez la référence de la transaction reçue par SMS. Vos voix sont comptées dès que le comité a vérifié le paiement.",
   },
 };
 

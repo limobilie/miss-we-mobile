@@ -202,6 +202,9 @@ export type VoteAdmin = {
   transactionId: string;
   statut: 'pending' | 'success' | 'failed';
   createdAt: string;
+  /** Paiement Mobile Money manuel : opérateur et référence du SMS (absents sur les anciens votes) */
+  operateur?: string | null;
+  referenceOperateur?: string | null;
   candidate: { nom: string; prenom: string; photoUrl: string };
 };
 
