@@ -1,0 +1,101 @@
+import { isRunningInExpoGo } from 'expo';
+import Constants, { ExecutionEnvironment } from 'expo-constants';
+import * as Device from 'expo-device';
+import * as Notifications from 'expo-notifications';
+import { AndroidImportance } from 'expo-notifications';
+import { router } from 'expo-router';
+import * as SecureStore from 'expo-secure-store';
+import { useEffect } from 'react';
+import { Platform } from 'react-native';
+
+import { appelApi } from '@/lib/api';
+
+/**
+ * Notifications des admins : nouveau dossier de candidature, vote en attente, demande
+ * de retrait. Le site les envoie (web/lib/notifications-admin.ts) aux téléphones
+ * enregistrés ici. Toucher une notification ouvre l'écran concerné.
+ */
+
+const CANAL = 'admin'; // même nom que côté site
+const CLE_JETON = 'misswe-notifications-jeton';
+
+/** Pas de notifications sur le web, sur un émulateur sans Google, ni dans Expo Go. */
+export const notificationsPossibles =
+  Platform.OS !== 'web' && Device.isDevice && !isRunningInExpoGo() && Constants.executionEnvironment !== ExecutionEnvironment.StoreClient;
+
+if (notificationsPossibles) {
+  // Appli ouverte : la notification s'affiche quand même en bannière
+  Notifications.setNotificationHandler({
+    handleNotification: async () => ({ shouldPlaySound: true, shouldSetBadge: false, shouldShowBanner: true, shouldShowList: true }),
+  });
+}
+
+export type EtatNotifications = { actives: boolean; message: string };
+
+/** Demande l'autorisation, récupère l'adresse de ce téléphone et l'envoie au site. */
+export async function activerNotifications(jetonSession: string): Promise<EtatNotifications> {
+  if (!notificationsPossibles) return { actives: false, message: 'Les notifications ne fonctionnent que dans l’application installée (APK), pas dans Expo Go.' };
+
+  if (Platform.OS === 'android') {
+    // Canal Android des notifications admin (son, vibration, priorité haute)
+    const canal = await Notifications.setNotificationChannelAsync(CANAL, {
+      name: 'Administration Miss Wê',
+      description: 'Nouveaux dossiers, votes en attente, demandes de retrait',
+      importance: AndroidImportance.HIGH,
+      vibrationPattern: [0, 250, 250, 250],
+      lightColor: '#D4AF37',
+    }).catch(() => null);
+    if (!canal) return { actives: false, message: 'Cette version de l’application ne gère pas encore les notifications : installez le nouvel APK.' };
+  }
+
+  let { status } = await Notifications.getPermissionsAsync();
+  if (status !== 'granted') status = (await Notifications.requestPermissionsAsync()).status;
+  if (status !== 'granted') return { actives: false, message: 'Notifications refusées. Autorisez-les dans les réglages du téléphone (Applications → Miss Wê → Notifications).' };
+
+  const projectId = Constants.expoConfig?.extra?.eas?.projectId ?? Constants.easConfig?.projectId;
+  let jeton: string;
+  try {
+    jeton = (await Notifications.getExpoPushTokenAsync({ projectId })).data;
+  } catch {
+    return { actives: false, message: 'Ce téléphone ne peut pas encore recevoir de notifications (configuration Firebase manquante dans l’application).' };
+  }
+
+  await appelApi('admin/notifications/inscrire', { jeton: jetonSession, corps: { jeton, plateforme: Platform.OS } });
+  await SecureStore.setItemAsync(CLE_JETON, jeton).catch(() => {});
+  return { actives: true, message: 'Notifications activées sur ce téléphone.' };
+}
+
+/** Ce téléphone ne reçoit plus les notifications (déconnexion, ou choix de l'admin). */
+export async function desactiverNotifications(jetonSession: string): Promise<void> {
+  if (!notificationsPossibles) return;
+  const jeton = await SecureStore.getItemAsync(CLE_JETON).catch(() => null);
+  if (!jeton) return;
+  await appelApi('admin/notifications/retirer', { jeton: jetonSession, corps: { jeton } }).catch(() => {});
+  await SecureStore.deleteItemAsync(CLE_JETON).catch(() => {});
+}
+
+/** Ce téléphone est-il enregistré pour recevoir les notifications ? */
+export async function notificationsEnregistrees(): Promise<boolean> {
+  if (!notificationsPossibles) return false;
+  return Boolean(await SecureStore.getItemAsync(CLE_JETON).catch(() => null));
+}
+
+const ECRANS = new Set(['/admin/inscriptions', '/admin/votes', '/admin/retraits']);
+
+/** Toucher une notification ouvre l'écran concerné (appli ouverte, en arrière-plan ou fermée). */
+export function useOuvertureNotifications() {
+  useEffect(() => {
+    if (!notificationsPossibles) return;
+    function ouvrir(notification: Notifications.Notification) {
+      const url = notification.request.content.data?.url;
+      if (typeof url === 'string' && ECRANS.has(url)) {
+        router.push(url as '/admin/inscriptions' | '/admin/votes' | '/admin/retraits');
+        Notifications.clearLastNotificationResponse();
+      }
+    }
+    const derniere = Notifications.getLastNotificationResponse();
+    if (derniere?.notification) ouvrir(derniere.notification);
+    const abonnement = Notifications.addNotificationResponseReceivedListener((r) => ouvrir(r.notification));
+    return () => abonnement.remove();
+  }, []);
+}

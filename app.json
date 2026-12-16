@@ -33,13 +33,20 @@
         "expo-splash-screen",
         {
           "backgroundColor": "#004225",
-          "image": "./assets/images/intro.png",
-          "imageWidth": 220
+          "image": "./assets/images/splash-logo.png",
+          "imageWidth": 260
         }
       ],
       "expo-secure-store",
       "expo-video",
-      "expo-sharing"
+      "expo-sharing",
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/images/android-icon-monochrome.png",
+          "color": "#D4AF37"
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,
@@ -54,6 +61,12 @@
       "eas": {
         "projectId": "8474e528-8fc1-4991-a5b2-3f4cddf013c9"
       }
+    },
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/8474e528-8fc1-4991-a5b2-3f4cddf013c9"
     }
   }
 }

@@ -1,4 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
+import Constants from 'expo-constants';
 import { Image } from 'expo-image';
 import { router, type Href } from 'expo-router';
 import { useState } from 'react';
@@ -6,6 +7,7 @@ import { Modal, Pressable, ScrollView, Text, View, useWindowDimensions } from 'r
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { texteVersion } from '@/components/mise-a-jour';
 import { Reseaux, type NomIcone } from '@/components/miss-we';
 import { Bouton, C, Carte, F, SeparateurOr, SousTitre, Texte, espace } from '@/components/ui';
 import { PAGES_LEGALES } from '@/lib/pages-legales';
@@ -100,6 +102,10 @@ function ContenuMenu({ aller }: { aller: (href: Href) => void }) {
       <Reseaux avecOtelix />
       <Texte faible centre style={{ fontSize: 12 }}>
         © 2026 Miss Wê. Tous droits réservés.
+      </Texte>
+      {/* Version de l'appli (champ « version » de app.json) : utile pour savoir quelle version est installée */}
+      <Texte faible centre style={{ fontSize: 11, opacity: 0.7 }}>
+        {texteVersion(Constants.expoConfig?.version)}
       </Texte>
     </>
   );

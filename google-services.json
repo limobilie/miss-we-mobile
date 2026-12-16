@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "481878313638",
+    "project_id": "miss-we",
+    "storage_bucket": "miss-we.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:481878313638:android:d85f10195dc7b06bc14267",
+        "android_client_info": {
+          "package_name": "ci.misswe.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBIb_iPUHcXx12sjQIeiAwkKeaUS0J3SUQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

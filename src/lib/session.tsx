@@ -3,6 +3,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import { Platform } from 'react-native';
 
 import { appelApi, quandSessionExpire, type Role } from '@/lib/api';
+import { desactiverNotifications } from '@/lib/notifications';
 
 /**
  * Session de l'admin ou du partenaire connecté.
@@ -46,8 +47,16 @@ export function FournisseurSession({ children }: { children: ReactNode }) {
   }, []);
 
   const deconnecter = useCallback(async () => {
+    const avant = await coffre.lire().catch(() => null);
     setSession(null);
     await coffre.effacer().catch(() => {});
+    // Un admin qui se déconnecte ne reçoit plus les notifications sur ce téléphone
+    try {
+      const s = avant ? (JSON.parse(avant) as Session) : null;
+      if (s?.role === 'admin') await desactiverNotifications(s.jeton);
+    } catch {
+      // session illisible : rien à désactiver
+    }
   }, []);
 
   // Jeton refusé par le serveur (expiré, mot de passe changé, compte désactivé) : on déconnecte

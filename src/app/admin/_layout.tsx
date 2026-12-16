@@ -1,11 +1,23 @@
 import { Redirect, Stack } from 'expo-router';
+import { useEffect } from 'react';
 
 import { Chargement, ENTETE } from '@/components/ui';
+import { activerNotifications, notificationsEnregistrees } from '@/lib/notifications';
 import { useSession } from '@/lib/session';
 
 /** Administration : réservée à une session « admin » (le serveur vérifie aussi). */
 export default function AdminLayout() {
   const { session, chargement } = useSession();
+  const jeton = session?.role === 'admin' ? session.jeton : null;
+
+  // Première ouverture de l'espace admin sur ce téléphone : on propose les notifications
+  useEffect(() => {
+    if (!jeton) return;
+    notificationsEnregistrees()
+      .then((deja) => (deja ? null : activerNotifications(jeton)))
+      .catch(() => {});
+  }, [jeton]);
+
   if (chargement) return <Chargement />;
   if (session?.role !== 'admin') return <Redirect href="/" />;
   return (

@@ -66,19 +66,43 @@ export default function Connexion() {
           Pas encore de compte partenaire ? Le comité vous envoie un lien d’invitation par e-mail.
         </Texte>
       ) : null}
-      {/* Accès administrateur : un petit lien discret, pas un bouton visible dans le menu public */}
-      <Pressable
-        onPress={() => {
-          setErreur('');
-          router.setParams({ type: role === 'admin' ? 'partenaire' : 'admin' });
-        }}
-        accessibilityRole="link"
-        hitSlop={12}
-        style={({ pressed }) => ({ alignSelf: 'center', opacity: pressed ? 0.5 : 1 })}>
-        <Text style={{ color: C.texte3, fontFamily: F.texte, fontSize: 12, textDecorationLine: 'underline' }}>
-          {role === 'admin' ? 'Retour à la connexion partenaire' : 'Vous êtes administrateur ?'}
-        </Text>
-      </Pressable>
+      {role === 'partenaire' ? (
+        /*
+         * Accès administrateur caché : un simple cadre « Miss Wê », qui ressemble à une signature.
+         * Seuls les administrateurs savent qu'en le touchant on passe à la connexion admin.
+         */
+        <Pressable
+          onPress={() => {
+            setErreur('');
+            router.setParams({ type: 'admin' });
+          }}
+          accessibilityLabel="Miss Wê"
+          hitSlop={8}
+          style={({ pressed }) => ({
+            alignSelf: 'center',
+            marginTop: espace.m,
+            paddingHorizontal: espace.xl,
+            paddingVertical: espace.s,
+            borderRadius: 12,
+            borderWidth: 1,
+            borderColor: C.bord,
+            backgroundColor: C.fondFonce,
+            opacity: pressed ? 0.7 : 1,
+          })}>
+          <Text style={{ color: C.or, fontFamily: F.titre, fontSize: 22 }}>Miss Wê</Text>
+        </Pressable>
+      ) : (
+        <Pressable
+          onPress={() => {
+            setErreur('');
+            router.setParams({ type: 'partenaire' });
+          }}
+          accessibilityRole="link"
+          hitSlop={12}
+          style={({ pressed }) => ({ alignSelf: 'center', opacity: pressed ? 0.5 : 1 })}>
+          <Text style={{ color: C.texte3, fontFamily: F.texte, fontSize: 12, textDecorationLine: 'underline' }}>Retour à la connexion partenaire</Text>
+        </Pressable>
+      )}
     </Ecran>
   );
 }

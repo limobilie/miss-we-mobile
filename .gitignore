@@ -43,3 +43,7 @@ example
 # generated native folders
 /ios
 /android
+
+# Clé privée Firebase (compte de service) : ne JAMAIS la mettre dans git
+*firebase-adminsdk*.json
+service-account*.json

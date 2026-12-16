@@ -7,7 +7,9 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 
+import { BandeauMiseAJour } from '@/components/mise-a-jour';
 import { C, ENTETE } from '@/components/ui';
+import { useOuvertureNotifications } from '@/lib/notifications';
 import { FournisseurSession } from '@/lib/session';
 
 SplashScreen.preventAutoHideAsync();
@@ -18,6 +20,7 @@ const theme = {
 };
 
 export default function RacineLayout() {
+  useOuvertureNotifications();
   const [polices, erreur] = useFonts({
     CormorantGaramond_500Medium_Italic,
     CormorantGaramond_600SemiBold,
@@ -55,6 +58,7 @@ export default function RacineLayout() {
           <Stack.Screen name="partenaire" options={{ headerShown: false }} />
           <Stack.Screen name="admin" options={{ headerShown: false }} />
         </Stack>
+        <BandeauMiseAJour />
       </ThemeProvider>
     </FournisseurSession>
   );
