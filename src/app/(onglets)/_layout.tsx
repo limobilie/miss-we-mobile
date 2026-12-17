@@ -10,7 +10,7 @@ type Icone = ComponentProps<typeof Ionicons>['name'];
 
 const ONGLETS: { nom: string; titre: string; icone: Icone }[] = [
   { nom: 'index', titre: 'Accueil', icone: 'home-outline' },
-  { nom: 'vote', titre: 'Voter', icone: 'star-outline' },
+  { nom: 'vote', titre: 'Candidates', icone: 'ribbon-outline' },
   { nom: 'agenda', titre: 'Agenda', icone: 'calendar-outline' },
   { nom: 'galerie', titre: 'Galerie', icone: 'images-outline' },
   { nom: 'autres', titre: 'Autres', icone: 'grid-outline' },

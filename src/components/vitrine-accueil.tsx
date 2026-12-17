@@ -116,7 +116,7 @@ function BoutonPilule({ titre, icone, plein, onPress, style }: { titre: string; 
 // ── Raccourcis (colonne de droite) ────────────────────────────────
 
 const RACCOURCIS: { titre: string; detail: string; icone: NomIcone; href: Href }[] = [
-  { titre: 'Candidates', detail: 'Voir et voter', icone: 'ribbon-outline', href: '/vote' },
+  { titre: 'Candidates', detail: 'Présélections par ville', icone: 'ribbon-outline', href: '/vote' },
   { titre: 'Agenda', detail: 'Toutes les étapes', icone: 'calendar-outline', href: '/agenda' },
   { titre: 'Récompenses', detail: 'Les prix à gagner', icone: 'trophy-outline', href: '/recompenses' },
 ];
@@ -333,11 +333,8 @@ export function VitrineAccueil({ medias, evenements }: { medias: Medias | null; 
           <MachineAEcrire texte="Révéler la femme, préserver la culture, construire l’avenir." />
         </View>
 
-        {/* Deux boutons */}
-        <View style={{ flexDirection: 'row', gap: espace.s }}>
-          <BoutonPilule titre="S’inscrire" icone="arrow-forward" plein onPress={() => router.push('/inscription')} style={{ flex: 1.35 }} />
-          <BoutonPilule titre="Voter" icone="star-outline" onPress={() => router.push('/vote')} style={{ flex: 1 }} />
-        </View>
+        {/* Bouton principal (le bouton « Voter » reviendra à l’ouverture du vote) */}
+        <BoutonPilule titre="S’inscrire" icone="arrow-forward" plein onPress={() => router.push('/inscription')} />
 
         {/* À la une + raccourcis */}
         <View style={{ flexDirection: 'row', gap: espace.s, height: 214 }}>

@@ -56,7 +56,7 @@ function ContenuMenu({ aller }: { aller: (href: Href) => void }) {
           <LigneMenu key={l.titre} titre={l.titre} icone={l.icone} onPress={() => aller(l.href)} />
         ))}
       </Carte>
-      <Bouton titre="Devenir candidate" variante="plein" onPress={() => aller('/inscription')} />
+      <Bouton titre="S’inscrire" variante="plein" onPress={() => aller('/inscription')} />
 
       {/* Accès partenaire : visible sans être mis en avant (l'accès admin est dans l'écran de connexion) */}
       {!session ? (

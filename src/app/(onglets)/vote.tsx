@@ -33,8 +33,12 @@ export default function Vote() {
     <Ecran actualisation={actualisation} onActualiser={recharger}>
       <EnTetePage
         surtitre="Présélections en ligne"
-        titre="Votez pour la future Miss Wê"
-        texte="Chaque ville choisit ses représentantes. Votez pour la candidate de votre ville par Mobile Money : vos voix comptent dès que le comité a vérifié le paiement."
+        titre={voteOuvert ? 'Votez pour la future Miss Wê' : 'Découvrez la future Miss Wê'}
+        texte={
+          voteOuvert
+            ? 'Chaque ville choisit ses représentantes. Votez pour la candidate de votre ville par Mobile Money : vos voix comptent dès que le comité a vérifié le paiement.'
+            : 'Chaque ville choisit ses représentantes. Découvrez les candidates retenues après le casting, ville par ville.'
+        }
       />
       {chargement && !donnees ? (
         <Chargement />
@@ -78,10 +82,12 @@ export default function Vote() {
               <View style={{ aspectRatio: 3 / 4 }}>
                 <Image source={{ uri: urlImage(c.photoUrl) }} style={{ flex: 1 }} contentFit="cover" transition={250} accessibilityLabel={`${c.prenom} ${c.nom}`} />
                 <LinearGradient colors={['transparent', 'rgba(0,46,26,0.95)']} locations={[0.45, 1]} style={{ position: 'absolute', inset: 0 }} />
+                {voteOuvert ? (
                 <View style={{ position: 'absolute', top: 8, right: 8, flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: 'rgba(0,0,0,0.6)', borderRadius: 999, paddingHorizontal: 8, paddingVertical: 3, borderWidth: 1, borderColor: C.bord }}>
                   <Ionicons name="star" size={11} color={C.or} />
                   <Text style={{ color: C.orClair, fontFamily: F.texteGras, fontSize: 12, fontVariant: ['tabular-nums'] }}>{c.voix}</Text>
                 </View>
+                ) : null}
                 <View style={{ position: 'absolute', left: 10, right: 10, bottom: 10 }}>
                   <Text style={{ color: C.texte, fontFamily: F.titre, fontSize: 20 }} numberOfLines={1}>
                     {c.prenom} {c.nom}
@@ -94,13 +100,12 @@ export default function Vote() {
                   </Text>
                 </View>
               </View>
-              <View style={{ padding: espace.s }}>
-                {voteOuvert ? (
+              {/* Bouton masqué tant que le vote n’est pas ouvert : la fiche se termine sur la photo */}
+              {voteOuvert ? (
+                <View style={{ padding: espace.s }}>
                   <Bouton titre="Voter" variante="plein" onPress={() => router.push({ pathname: '/voter/[id]', params: { id: c.id } })} style={{ minHeight: 42, paddingHorizontal: espace.s }} />
-                ) : (
-                  <Bouton titre="Bientôt" variante="secondaire" desactive onPress={() => {}} style={{ minHeight: 42, paddingHorizontal: espace.s }} />
-                )}
-              </View>
+                </View>
+              ) : null}
             </View>
           ))}
         </View>

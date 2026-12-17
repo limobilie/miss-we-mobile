@@ -17,12 +17,16 @@ if (!message) {
   process.exit(1);
 }
 
+// Sous Windows la commande passe par cmd.exe : le message doit être entre guillemets,
+// sinon chaque mot devient un argument séparé (« Unexpected arguments »).
+const argument = (texte) => (process.platform === "win32" ? `"${texte.replace(/["%^&|<>]/g, " ")}"` : texte);
+
 const canal = process.env.CANAL || "preview"; // « preview » = les APK installés ; « production » = Play Store
 console.log(`Publication sur le canal « ${canal} » avec le site ${SITE}…`);
 
 const r = spawnSync(
   "npx",
-  ["eas-cli@latest", "update", "--channel", canal, "--environment", canal, "--platform", "android", "--message", message],
+  ["eas-cli@latest", "update", "--channel", canal, "--environment", canal, "--platform", "android", "--message", argument(message)],
   { stdio: "inherit", shell: process.platform === "win32", env: { ...process.env, EXPO_PUBLIC_API_URL: SITE } }
 );
 process.exit(r.status ?? 1);
