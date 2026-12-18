@@ -7,6 +7,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { AccessibilityInfo, Pressable, Text, View, useWindowDimensions, type StyleProp, type ViewStyle } from 'react-native';
 
 import { Carrousel3D } from '@/components/carrousel-3d';
+import { DefilePartenaires } from '@/components/defile-partenaires';
 import type { NomIcone } from '@/components/miss-we';
 import { C, DEGRADE_OR, F, espace } from '@/components/ui';
 import { formatDate, imageDe, urlImage, type Evenement, type Medias } from '@/lib/api';
@@ -349,6 +350,10 @@ export function VitrineAccueil({ medias, evenements }: { medias: Medias | null; 
         {evenement ? <BarreEvenement evenement={evenement} /> : null}
         <BarreContact />
         <ApercuGalerie medias={medias} />
+        {/* Logos des partenaires qui défilent, tout en bas après la galerie ; toucher un logo ouvre son site */}
+        <View style={{ marginHorizontal: -espace.l }}>
+          <DefilePartenaires largeurEcran={largeurEcran} />
+        </View>
       </View>
     </View>
   );
