@@ -5,7 +5,7 @@ import { Alert, Text, View } from 'react-native';
 
 import { ChoixMedia, Selecteur, useActionAdmin } from '@/components/admin-ui';
 import { Badge, Bouton, C, Carte, Chargement, Champ, Ecran, F, Ligne, Message, SousTitre, Texte, espace } from '@/components/ui';
-import { formatDate, joindre, PLACEMENTS, urlImage, type FichierLocal, type MediaAdmin } from '@/lib/api';
+import { appelApi, formatDate, PLACEMENTS, urlImage, type FichierLocal, type MediaAdmin } from '@/lib/api';
 import { useDonnees } from '@/lib/use-donnees';
 
 const libelle = (p: string) => PLACEMENTS.find((x) => x.valeur === p)?.libelle ?? p;
@@ -22,12 +22,26 @@ export default function AdminMedias() {
   async function envoyer() {
     if (!placement) return Alert.alert('Emplacement', 'Sélectionnez un emplacement.');
     if (!fichier) return Alert.alert('Fichier', 'Choisissez une image ou une vidéo.');
-    const formulaire = new FormData();
-    joindre(formulaire, 'file', fichier);
-    formulaire.append('placement', placement);
-    formulaire.append('titre', titre);
-    formulaire.append('description', description);
-    const r = await executer('admin/media', { formulaire });
+    // Envoi direct au stockage, comme l'inscription : le serveur du site refuse les fichiers
+    // de plus de 4,5 Mo (photos de l'appareil photo, vidéos).
+    const r = await executer('admin/media/publier', {
+      envoiDirect: async (jeton) => {
+        const lien = await appelApi<{ success: boolean; error?: string; data?: { signedUrl: string; path: string } }>('admin/media/preparer', {
+          jeton,
+          corps: { placement, nom: fichier.nom, contentType: fichier.type },
+        });
+        if (!lien.success || !lien.data) throw new Error(lien.error || 'Impossible de préparer l’envoi du fichier.');
+        let rep: Response;
+        try {
+          const contenu = await (await fetch(fichier.uri)).blob();
+          rep = await fetch(lien.data.signedUrl, { method: 'PUT', body: contenu, headers: { 'Content-Type': fichier.type } });
+        } catch {
+          throw new Error('L’envoi du fichier a été interrompu. Vérifiez la connexion internet et réessayez.');
+        }
+        if (!rep.ok) throw new Error(`Échec de l’envoi du fichier (erreur ${rep.status}).`);
+        return { placement, chemin: lien.data.path, contentType: fichier.type, titre, description };
+      },
+    });
     if (r) {
       setFichier(null);
       setTitre('');

@@ -121,12 +121,15 @@ export function useActionAdmin() {
 
   async function executer<T extends Resultat | { success: boolean; error?: string; message?: string }>(
     chemin: string,
-    options: { corps?: unknown; formulaire?: FormData },
+    options: { corps?: unknown; formulaire?: FormData; envoiDirect?: (jeton: string | null | undefined) => Promise<unknown> },
     { succes, retour }: { succes?: (r: T) => void; retour?: boolean } = {}
   ) {
     setEnvoi(true);
     try {
-      const r = await appelApi<T>(chemin, { jeton: session?.jeton, ...options });
+      // envoiDirect : étape préalable (ex. dépôt d'un fichier dans le stockage) qui donne le corps de l'appel
+      const { envoiDirect, ...reste } = options;
+      const corps = envoiDirect ? await envoiDirect(session?.jeton) : reste.corps;
+      const r = await appelApi<T>(chemin, { jeton: session?.jeton, ...reste, corps });
       if (!r.success) throw new Error(('error' in r && r.error) || ('message' in r && r.message) || 'Action impossible.');
       if (succes) succes(r);
       else Alert.alert('C’est fait', ('message' in r && r.message) || 'Enregistré.');
