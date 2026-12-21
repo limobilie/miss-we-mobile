@@ -118,7 +118,7 @@ export const CONTENU_PAR_DEFAUT: Contenus = {
     miss: {
       titre: "MISS WÊ 2027",
       montant: "1 500 000 FCFA",
-      atouts: ["Un Terrain (Offert par LIMOBILIÉ)", "La Couronne Officielle"],
+      atouts: ["La Couronne Officielle"],
       avantages: ["Un voyage culturel", "Nombreux cadeaux partenaires", "Ambassadrice de la Culture Wê", "Contrats de sponsoring"],
     },
     dauphines: [
@@ -127,7 +127,7 @@ export const CONTENU_PAR_DEFAUT: Contenus = {
     ],
     finalistesTitre: "Pour nos 9 Finalistes malheureuses",
     finalistes:
-      "Chaque finaliste recevra une enveloppe d’encouragement de 200 000 FCFA ainsi qu’un pack de cadeaux offerts par nos partenaires officiels. L’aventure Miss Wê récompense le mérite à chaque étape.",
+      "Chaque finaliste recevra une enveloppe d’encouragement de 100 000 FCFA ainsi qu’un pack de cadeaux offerts par nos partenaires officiels. L’aventure Miss Wê récompense le mérite à chaque étape.",
   },
   galerie: {
     elements: [

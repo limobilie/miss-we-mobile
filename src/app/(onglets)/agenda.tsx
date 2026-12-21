@@ -6,17 +6,29 @@ import { C, Carte, Chargement, Ecran, F, Message, Texte, TexteFleche, espace } f
 import { formatDate, type Evenement } from '@/lib/api';
 import { useDonnees } from '@/lib/use-donnees';
 
-/** Regroupe les événements par phase, dans l'ordre où elles apparaissent. */
+/**
+ * Phase d'un événement : tous les castings en Phase 2, toutes les présélections en Phase 3
+ * (d'après le titre), sinon la phase saisie, écrite « Phase N : … » comme le site.
+ */
+function phaseDe(e: Evenement): string {
+  const titre = e.titre.toLowerCase();
+  if (titre.includes('casting')) return 'Phase 2 : Castings';
+  if (/pr[ée]s[ée]lection/.test(titre)) return 'Phase 3 : Présélections';
+  return (e.phase?.trim() || 'Programme').replace(/^(Phase \d+)\s*:\s*/i, '$1 : ');
+}
+
+const numeroPhase = (phase: string) => Number(/^Phase (\d+)/i.exec(phase)?.[1] ?? Infinity);
+
+/** Regroupe les événements par phase, rangées dans l'ordre de leur numéro (Phase 1, 2, 3…). */
 function parPhase(evenements: Evenement[]) {
   const groupes: { phase: string; evenements: Evenement[] }[] = [];
   for (const e of evenements) {
-    // « Phase 2: Castings » → « Phase 2 : Castings » (espace avant les deux-points, comme le site)
-    const phase = (e.phase || 'Programme').replace(/^(Phase \d+)\s*:\s*/i, '$1 : ');
+    const phase = phaseDe(e);
     let g = groupes.find((x) => x.phase === phase);
     if (!g) groupes.push((g = { phase, evenements: [] }));
     g.evenements.push(e);
   }
-  return groupes;
+  return groupes.sort((a, b) => numeroPhase(a.phase) - numeroPhase(b.phase) || 0);
 }
 
 export default function Agenda() {

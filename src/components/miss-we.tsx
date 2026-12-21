@@ -103,7 +103,7 @@ function Avantages({ liste }: { liste: string[] }) {
 }
 
 // Icônes des atouts de la Miss, dans l'ordre (non modifiables)
-const ICONES_ATOUTS: NomIcone[] = ['map-outline', 'star-outline'];
+const ICONES_ATOUTS: NomIcone[] = ['star-outline'];
 
 export function BlocRecompenses({ contenu, finalistesLong }: { contenu: ContenuRecompenses; finalistesLong?: boolean }) {
   const { miss, dauphines } = contenu;

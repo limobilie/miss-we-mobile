@@ -264,7 +264,7 @@ export default function Inscription() {
 
   return (
     <ScrollView style={{ flex: 1, backgroundColor: C.fond }} contentContainerStyle={{ paddingBottom: espace.xxl * 2 }} keyboardShouldPersistTaps="handled" contentInsetAdjustmentBehavior="automatic">
-      <Bandeau image={imageDe(medias?.inscription, require('@/assets/images/bg-inscription.jpg'))} hauteur={340}>
+      <Bandeau image={imageDe(medias?.inscription, require('@/assets/images/m3.jpeg'))} hauteur={340}>
         <SousTitre>Miss Wê 2027</SousTitre>
         <TitreOr style={{ fontSize: 38, lineHeight: 44 }}>Formulaire d’Inscription</TitreOr>
         <Texte centre>Remplissez soigneusement chaque section. Toutes les informations seront traitées de manière confidentielle.</Texte>
