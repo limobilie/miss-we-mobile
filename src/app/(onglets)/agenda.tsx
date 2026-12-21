@@ -13,7 +13,7 @@ import { useDonnees } from '@/lib/use-donnees';
 function phaseDe(e: Evenement): string {
   const titre = e.titre.toLowerCase();
   if (titre.includes('casting')) return 'Phase 2 : Castings';
-  if (/pr[ée]s[ée]lection/.test(titre)) return 'Phase 3 : Présélections';
+  if (/pr[ée][\s-]?s[ée]lection/.test(titre)) return 'Phase 3 : Présélections';
   return (e.phase?.trim() || 'Programme').replace(/^(Phase \d+)\s*:\s*/i, '$1 : ');
 }
 
