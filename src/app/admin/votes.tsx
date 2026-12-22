@@ -7,6 +7,7 @@ import { Badge, Bouton, C, Carte, Champ, Chargement, Choix, Ecran, F, Ligne, Mes
 import { appelApi, formatDate, formatF, verifier, type VoteAdmin } from '@/lib/api';
 import { OPERATEURS_VOTE } from '@/lib/paiement-vote';
 import { useSession } from '@/lib/session';
+import { useMarquerVu } from '@/lib/pastilles';
 import { useDonnees } from '@/lib/use-donnees';
 
 type Statut = 'pending' | 'success' | 'failed' | '';
@@ -15,6 +16,7 @@ const nomOperateur = (id?: string | null) => OPERATEURS_VOTE.find((o) => o.id ==
 const couleurOperateur = (id?: string | null) => OPERATEURS_VOTE.find((o) => o.id === id)?.couleur ?? C.texte2;
 
 export default function AdminVotes() {
+  useMarquerVu('votes');
   const { session } = useSession();
   const [filtre, setFiltre] = useState<Statut>('pending');
   const [page, setPage] = useState(1);

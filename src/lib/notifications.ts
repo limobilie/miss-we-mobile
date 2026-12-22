@@ -108,3 +108,41 @@ export function useOuvertureNotifications() {
     return () => abonnement.remove();
   }, []);
 }
+
+export type EcranNotifie = '/admin/inscriptions' | '/admin/votes' | '/admin/retraits';
+
+/** Chiffre rouge sur l'icône de l'application (0 = la pastille disparaît). */
+export async function mettreChiffreIcone(nombre: number): Promise<void> {
+  if (!Notifications) return;
+  await Notifications.setBadgeCountAsync(Math.max(0, nombre)).catch(() => false);
+}
+
+/** L'admin a regardé cet écran : ses notifications quittent le volet du téléphone. */
+export async function retirerNotificationsDe(ecran: EcranNotifie): Promise<void> {
+  if (!Notifications) return;
+  const N = Notifications;
+  const affichees = await N.getPresentedNotificationsAsync().catch(() => []);
+  await Promise.all(
+    affichees
+      .filter((n) => n.request.content.data?.url === ecran)
+      .map((n) => N.dismissNotificationAsync(n.request.identifier).catch(() => {}))
+  );
+}
+
+/** Appelé à chaque notification reçue pendant que l'application est ouverte. */
+export function quandNotificationRecue(rappel: () => void): () => void {
+  if (!Notifications) return () => {};
+  const abonnement = Notifications.addNotificationReceivedListener(() => rappel());
+  return () => abonnement.remove();
+}
+
+/**
+ * Ce téléphone vient de regarder un écran : le site le note, pour que la prochaine notification
+ * porte le bon chiffre sur l'icône (indispensable sur iPhone, l'appli étant fermée).
+ */
+export async function signalerVu(jetonSession: string, type: 'dossiers' | 'votes' | 'retraits', date: string): Promise<void> {
+  if (!notificationsPossibles) return;
+  const jeton = await SecureStore.getItemAsync(CLE_JETON).catch(() => null);
+  if (!jeton) return;
+  await appelApi('admin/notifications/vu', { jeton: jetonSession, corps: { jeton, type, date } }).catch(() => {});
+}

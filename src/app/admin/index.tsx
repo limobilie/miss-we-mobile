@@ -1,16 +1,18 @@
-import { router, type Href } from 'expo-router';
-import { View } from 'react-native';
+import { router, useFocusEffect, type Href } from 'expo-router';
+import { useCallback } from 'react';
+import { Text, View } from 'react-native';
 
 import { Bouton, C, Carte, Chargement, Chiffre, Ecran, Ligne, Message, SousTitre, Texte, espace } from '@/components/ui';
 import { formatF, type StatsAdmin } from '@/lib/api';
+import { usePastilles, type TypePastille } from '@/lib/pastilles';
 import { useDonnees } from '@/lib/use-donnees';
 
-const MENU: { titre: string; detail: string; href: Href }[] = [
+const MENU: { titre: string; detail: string; href: Href; pastille?: TypePastille }[] = [
   { titre: 'Statistiques', detail: 'Classement, 7 derniers jours, activité récente', href: '/admin/statistiques' },
-  { titre: 'Votes', detail: 'Confirmer ou rejeter les paiements, exporter en CSV', href: '/admin/votes' },
-  { titre: 'Dossiers de candidature', detail: 'Inscriptions reçues : réponses, photos, vidéo, dossier PDF', href: '/admin/inscriptions' },
+  { titre: 'Votes', detail: 'Confirmer ou rejeter les paiements, exporter en CSV', href: '/admin/votes', pastille: 'votes' },
+  { titre: 'Dossiers de candidature', detail: 'Inscriptions reçues : réponses, photos, vidéo, dossier PDF', href: '/admin/inscriptions', pastille: 'dossiers' },
   { titre: 'Candidates', detail: 'Ajouter, modifier, masquer ou supprimer', href: '/admin/candidates' },
-  { titre: 'Retraits', detail: 'Payer ou refuser les demandes des partenaires', href: '/admin/retraits' },
+  { titre: 'Retraits', detail: 'Payer ou refuser les demandes des partenaires', href: '/admin/retraits', pastille: 'retraits' },
   { titre: 'Partenaires commerciaux', detail: 'Créer, modifier, activer, envoyer un lien', href: '/admin/partenaires' },
   { titre: 'Agenda', detail: 'Ajouter, modifier ou supprimer un événement', href: '/admin/agenda' },
   { titre: 'Partenaires (sponsors)', detail: 'Logos affichés sur la page Partenaires', href: '/admin/sponsors' },
@@ -19,7 +21,23 @@ const MENU: { titre: string; detail: string; href: Href }[] = [
   { titre: 'Mon compte', detail: 'Mot de passe, déconnexion', href: '/admin/profil' },
 ];
 
+/** Pastille rouge avec le nombre de nouveautés, comme sur l'icône de Facebook. */
+function Pastille({ nombre }: { nombre: number }) {
+  if (nombre <= 0) return null;
+  return (
+    <View
+      style={{ minWidth: 22, height: 22, borderRadius: 11, paddingHorizontal: 6, backgroundColor: '#E41E3F', alignItems: 'center', justifyContent: 'center' }}
+      accessibilityLabel={`${nombre} nouveauté${nombre > 1 ? 's' : ''}`}
+    >
+      <Text style={{ color: '#FFFFFF', fontSize: 12, fontWeight: '700' }}>{nombre > 99 ? '99+' : nombre}</Text>
+    </View>
+  );
+}
+
 export default function AdminAccueil() {
+  const { compteurs, actualiser } = usePastilles();
+  // Chiffres à jour à chaque retour sur le menu
+  useFocusEffect(useCallback(() => actualiser(), [actualiser]));
   const { donnees: s, erreur, chargement, actualisation, recharger } = useDonnees<StatsAdmin>('admin/stats', { protege: true });
   if (chargement && !s) return <Chargement />;
 
@@ -65,6 +83,7 @@ export default function AdminAccueil() {
                 {m.detail}
               </Texte>
             </View>
+            {m.pastille ? <Pastille nombre={compteurs[m.pastille]} /> : null}
             <Texte style={{ color: C.or, fontSize: 22 }}>›</Texte>
           </Ligne>
         </Carte>

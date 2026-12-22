@@ -4,6 +4,7 @@ import { Alert, View } from 'react-native';
 import { Badge, Bouton, C, Carte, Champ, Chargement, Ecran, Ligne, Message, SousTitre, Texte, espace } from '@/components/ui';
 import { appelApi, formatDate, formatF, verifier, type Config, type Resultat, type RetraitAdmin } from '@/lib/api';
 import { useSession } from '@/lib/session';
+import { useMarquerVu } from '@/lib/pastilles';
 import { useDonnees } from '@/lib/use-donnees';
 
 function DemandeEnAttente({ r, operateurs, onFait }: { r: RetraitAdmin; operateurs: Record<string, string>; onFait: () => void }) {
@@ -71,6 +72,7 @@ function DemandeEnAttente({ r, operateurs, onFait }: { r: RetraitAdmin; operateu
 }
 
 export default function AdminRetraits() {
+  useMarquerVu('retraits');
   const { donnees, erreur, chargement, actualisation, recharger } = useDonnees<RetraitAdmin[]>('admin/retraits', { protege: true });
   const config = useDonnees<Config>('config');
   if (chargement && !donnees) return <Chargement />;

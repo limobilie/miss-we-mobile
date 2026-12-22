@@ -5,6 +5,7 @@ import { Text, View } from 'react-native';
 import { Selecteur } from '@/components/admin-ui';
 import { C, Carte, Champ, Chargement, Chiffre, Ecran, F, Ligne, Message, Texte, espace } from '@/components/ui';
 import { formatDate, type InscriptionListe } from '@/lib/api';
+import { useMarquerVu } from '@/lib/pastilles';
 import { useDonnees } from '@/lib/use-donnees';
 
 /** Sans accents ni majuscules, pour la recherche. */
@@ -12,6 +13,7 @@ const simple = (t: string) => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLower
 
 /** Dossiers de candidature reçus par le formulaire d'inscription (même liste que sur le site). */
 export default function AdminInscriptions() {
+  useMarquerVu('dossiers');
   const { donnees, erreur, chargement, actualisation, recharger } = useDonnees<InscriptionListe[]>('admin/inscriptions', { protege: true });
   const [recherche, setRecherche] = useState('');
   const [ville, setVille] = useState('');
