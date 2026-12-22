@@ -11,6 +11,7 @@ import { useActionAdmin } from '@/components/admin-ui';
 import { Bouton, C, Carte, Chargement, Ecran, F, Message, SousTitre, Texte, espace } from '@/components/ui';
 import { API_URL, formatDate, type FicheInscription, type FichierDossier } from '@/lib/api';
 import { useDonnees } from '@/lib/use-donnees';
+import { messageConfirmation, numeroWhatsapp, ouvrirWhatsapp } from '@/lib/whatsapp';
 
 const TYPES: Record<string, { mime: string; uti: string }> = {
   pdf: { mime: 'application/pdf', uti: 'com.adobe.pdf' },
@@ -64,6 +65,18 @@ export default function FicheDossier() {
     }
   }
 
+  /** WhatsApp s'ouvre avec le message de confirmation déjà écrit : l'admin n'a qu'à envoyer. */
+  async function whatsapp() {
+    if (!d) return;
+    const telephone = String(d.reponses.telephone ?? '');
+    try {
+      const ok = await ouvrirWhatsapp(telephone, messageConfirmation(d.prenoms, d.nom, d.villeRepresentee));
+      if (!ok) Alert.alert('Numéro inutilisable', `Le numéro saisi par la candidate (« ${telephone || 'vide'} ») ne peut pas être ouvert dans WhatsApp.`);
+    } catch {
+      Alert.alert('WhatsApp introuvable', 'Installez WhatsApp (ou WhatsApp Business) sur ce téléphone pour envoyer le message.');
+    }
+  }
+
   const pdf = () =>
     partager('pdf', () => telechargerEtPartager(`${API_URL}/api/admin/inscriptions/${id}/pdf`, `dossier-${(d?.prenoms ?? '')}-${d?.nom ?? ''}.pdf`.replace(/[^\w.-]+/g, '-'), { Authorization: `Bearer ${jeton}` }));
   const fichier = (f: FichierDossier) => partager(f.nomFichier, () => telechargerEtPartager(f.telecharger, f.nomFichier));
@@ -93,6 +106,15 @@ export default function FicheDossier() {
           Miss {d.villeRepresentee} · reçu le {formatDate(d.createdAt, true)}
         </Texte>
       </View>
+
+      {numeroWhatsapp(String(d.reponses.telephone ?? '')) ? (
+        <>
+          <Bouton titre="Envoyer la confirmation sur WhatsApp" variante="principal" onPress={() => void whatsapp()} />
+          <Texte faible style={{ fontSize: 12 }}>
+            WhatsApp s’ouvre avec le message déjà écrit, au nom de la candidate : appuyez sur « Envoyer ».
+          </Texte>
+        </>
+      ) : null}
 
       <Bouton titre={enCours === 'pdf' ? 'Préparation du PDF…' : 'Télécharger le dossier PDF'} variante="plein" onPress={pdf} chargement={enCours === 'pdf'} desactive={Boolean(enCours)} />
       <Texte faible style={{ fontSize: 12 }}>
