@@ -28,7 +28,7 @@ export default function Candidatures() {
 
   return (
     <Ecran sansMarge>
-      <Bandeau image={imageDe(medias?.candidatures, require('@/assets/images/bg-candidature.jpg'))} hauteur={380}>
+      <Bandeau image={imageDe(medias?.candidatures, require('@/assets/images/m3.jpeg'))} hauteur={380}>
         <SousTitre>{contenu.edition}</SousTitre>
         <TitreOr style={{ fontSize: 40, lineHeight: 46 }}>{contenu.titre}</TitreOr>
         <Text style={{ color: C.texte, fontFamily: F.titreItalique, fontSize: 20, textAlign: 'center' }}>{contenu.sousTitre}</Text>

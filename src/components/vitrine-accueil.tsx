@@ -314,8 +314,8 @@ export function VitrineAccueil({ medias, evenements }: { medias: Medias | null; 
               imageDe(medias?.carrousel?.[0], imageDe(medias?.accueil, require('@/assets/images/hero-accueil.jpg'))),
               imageDe(medias?.carrousel?.[1], require('@/assets/images/m3.jpeg')),
               imageDe(medias?.carrousel?.[2], require('@/assets/images/m1.jpeg')),
-              imageDe(medias?.carrousel?.[3], require('@/assets/images/bg-candidature.jpg')),
-              imageDe(medias?.carrousel?.[4], require('@/assets/images/bg-inscription.jpg')),
+              imageDe(medias?.carrousel?.[3], require('@/assets/images/m3.jpeg')),
+              imageDe(medias?.carrousel?.[4], require('@/assets/images/m3.jpeg')),
             ]}
           />
           {/* paddingBottom = hauteur des petits points : la colonne reste centrée sur les photos */}
