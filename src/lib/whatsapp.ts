@@ -1,4 +1,5 @@
-import { Linking } from 'react-native';
+import { startActivityAsync } from 'expo-intent-launcher';
+import { Linking, Platform } from 'react-native';
 
 /**
  * Message WhatsApp de confirmation à une candidate, envoyé depuis le WhatsApp du téléphone
@@ -45,10 +46,27 @@ export function messageConfirmation(prenoms: string, nom: string, ville: string)
   ].join('\n');
 }
 
-/** Ouvre WhatsApp sur la conversation avec ce numéro, message prérempli. Faux si le numéro est inutilisable. */
+/** Application WhatsApp Business sur Android : celle du numéro officiel Miss Wê (07 87 02 65 18). */
+const WHATSAPP_BUSINESS_ANDROID = 'com.whatsapp.w4b';
+
+/**
+ * Ouvre WhatsApp sur la conversation avec ce numéro, message prérempli. Faux si le numéro est inutilisable.
+ * Sur Android, WhatsApp Business est ouvert en priorité, même si le WhatsApp simple est installé
+ * et réglé par défaut. S'il n'est pas installé, c'est le WhatsApp habituel qui s'ouvre.
+ * L'appli ne peut pas choisir le compte qui envoie : WhatsApp Business doit être connecté au 07 87 02 65 18.
+ */
 export async function ouvrirWhatsapp(telephone: string, message: string): Promise<boolean> {
   const numero = numeroWhatsapp(telephone);
   if (!numero) return false;
-  await Linking.openURL(`https://wa.me/${numero}?text=${encodeURIComponent(message)}`);
+  const lien = `https://wa.me/${numero}?text=${encodeURIComponent(message)}`;
+  if (Platform.OS === 'android') {
+    try {
+      await startActivityAsync('android.intent.action.VIEW', { data: lien, packageName: WHATSAPP_BUSINESS_ANDROID });
+      return true;
+    } catch {
+      // WhatsApp Business absent : on retombe sur le lien normal
+    }
+  }
+  await Linking.openURL(lien);
   return true;
 }
