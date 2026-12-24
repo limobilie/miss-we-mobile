@@ -2,11 +2,15 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
+import * as WebBrowser from 'expo-web-browser';
 import { useMemo, useState } from 'react';
 import { Pressable, ScrollView, Text, View, useWindowDimensions } from 'react-native';
 
 import { EnTetePage } from '@/components/miss-we';
-import { Bouton, C, Chargement, Ecran, F, Message, espace } from '@/components/ui';
+import { Bouton, C, Carte, Chargement, Ecran, F, Message, espace } from '@/components/ui';
+
+/** Page d’inscription OTELIX : un compte client est nécessaire pour voter. */
+const INSCRIPTION_OTELIX = 'https://otelix.ci/inscription/client';
 import { urlImage, type Candidate } from '@/lib/api';
 import { useContenu } from '@/lib/contenu-site';
 import { operateursOuverts } from '@/lib/paiement-vote';
@@ -45,7 +49,12 @@ export default function Vote() {
       ) : erreur && !donnees ? (
         <Message texte={erreur} erreur onReessayer={recharger} />
       ) : !donnees?.length ? (
-        <Message texte="Aucune candidate en lice pour le moment." />
+        // Pas encore de candidates : on invite à créer un compte OTELIX pour pouvoir voter
+        <Carte style={{ alignItems: 'center', gap: espace.m, paddingVertical: espace.xl }}>
+          <Ionicons name="people-outline" size={44} color={C.texte3} />
+          <Bouton titre="VOTEZ VOTRE CANDIDATE" variante="plein" onPress={() => WebBrowser.openBrowserAsync(INSCRIPTION_OTELIX)} style={{ alignSelf: 'stretch' }} />
+          <Text style={{ color: C.texte3, fontFamily: F.texte, fontSize: 13, textAlign: 'center' }}>Créez votre compte OTELIX pour pouvoir voter.</Text>
+        </Carte>
       ) : (
         <>
         {groupes.length > 1 ? (
