@@ -10,7 +10,7 @@ import { EnTetePage } from '@/components/miss-we';
 import { Bouton, C, Carte, Chargement, Ecran, F, Message, espace } from '@/components/ui';
 
 /** Page d’inscription OTELIX : un compte client est nécessaire pour voter. */
-const INSCRIPTION_OTELIX = 'https://otelix.ci/inscription/client';
+const INSCRIPTION_OTELIX = 'https://otelix.ci/inscription/client_vote';
 import { urlImage, type Candidate } from '@/lib/api';
 import { useContenu } from '@/lib/contenu-site';
 import { operateursOuverts } from '@/lib/paiement-vote';
